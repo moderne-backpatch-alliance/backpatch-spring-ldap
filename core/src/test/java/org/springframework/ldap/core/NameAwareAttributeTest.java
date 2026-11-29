@@ -23,6 +23,7 @@ import javax.naming.InvalidNameException;
 import javax.naming.Name;
 import javax.naming.NamingException;
 import javax.naming.ldap.LdapName;
+import java.util.Locale;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertTrue;
@@ -278,5 +279,20 @@ public class NameAwareAttributeTest {
         expectedAttribute.add(b);
         assertTrue(attribute.equals(expectedAttribute));
         assertTrue(attribute.hashCode() == expectedAttribute.hashCode());
+    }
+
+    @Test
+    public void testAttributesLookupIgnoresDefaultLocale() {
+        Locale defaultLocale = Locale.getDefault();
+        Locale.setDefault(new Locale("tr", "TR"));
+        try {
+            NameAwareAttributes attributes = new NameAwareAttributes();
+            attributes.put("title", "engineer");
+
+            assertThat(attributes.get("TITLE")).isNotNull();
+            assertThat(attributes.get("TITLE").getID()).isEqualTo("title");
+        } finally {
+            Locale.setDefault(defaultLocale);
+        }
     }
 }
