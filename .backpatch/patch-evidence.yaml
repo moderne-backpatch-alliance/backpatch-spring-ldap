@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 2.2.1.RELEASE-backpatch-00001
+release: 2.2.1.RELEASE-backpatch-00002
 baseline: v2.2.1.RELEASE+backpatch.baseline
 fixes:
   - cve: CVE-2017-8028
@@ -10,12 +10,21 @@ fixes:
     basis: backport
     artifacts:
       - org.springframework.ldap:spring-ldap-core
-    note: New in this release; ported onto 2.2.1.RELEASE; fixed at 2.2.1.RELEASE-backpatch-00001 (backpatch-spring-ldap@1d4a8be..8cbae33).
+    note: Carried from 2.2.1.RELEASE-backpatch-00001; ported onto 2.2.1.RELEASE; fixed at 2.2.1.RELEASE-backpatch-00001 (backpatch-spring-ldap@1d4a8be..8cbae33).
+  - cve: CVE-2024-38829
+    upstream_fix_url: https://github.com/spring-projects/spring-ldap/commit/1bfb466c385ecd4d0a6cd587e5392b3526c7bf0e
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2024-38829
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-ldap/commit/af05c48
+    basis: adapted
+    artifacts:
+      - org.springframework.ldap:spring-ldap-core
+      - org.springframework.ldap:spring-ldap-odm
+    note: New in this release; ported onto 2.2.1.RELEASE; fixed at 2.2.1.RELEASE-backpatch-00002 (backpatch-spring-ldap@af05c48).
 tests:
-  commit: 8cbae330343ba5f8efea13432ff54e5e601dd769
+  commit: af05c48ea19a2b3d3414ce4dc7554c6a8f33607f
   command: ./gradlew --no-daemon -I init-backpatch.gradle -Dbackpatch.gradle.pluginRepo=<local stub plugin repo> --continue :spring-ldap-core:test :spring-ldap-odm:test (the tag's Gradle 3.1 wrapper; the report decides)
   runtime: OpenJDK 1.8.0_382 (Zulu), Gradle 3.1 wrapper of the repository
-  report: spring-ldap-core-2.2.1.RELEASE-backpatch-00001-tests.zip
-  report_sha256: 62bf77e01d142a7f4391121c3f64ba409c2e6971a751162b54a8a63a8f27dfc3
+  report: spring-ldap-core-2.2.1.RELEASE-backpatch-00002-tests.zip
+  report_sha256: 2ecdf8b708d34807003f0e0644ddb76e02a4e84194b3620e22114bf723de2b2e
   result: pass
-  note: 731 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors.
+  note: "733 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Not in this report: test/integration-tests-ad/src/test/java/org/springframework/ldap/itest/ad/IncrementalAttributeMapperITest.java (an integration test against a live Active Directory server, which the suite does not run; upstream's commit changes it with the fix)."
