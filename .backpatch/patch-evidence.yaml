@@ -1,0 +1,21 @@
+schema: osera-patch-evidence/0.1.0
+producer: moderne
+release: 2.2.1.RELEASE-backpatch-00001
+baseline: v2.2.1.RELEASE+backpatch.baseline
+fixes:
+  - cve: CVE-2017-8028
+    upstream_fix_url: https://github.com/spring-projects/spring-ldap/commit/08e8ae289bbd1b581986c7238604a147119c1336
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2017-8028
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-ldap/compare/1d4a8be~1...8cbae33
+    basis: backport
+    artifacts:
+      - org.springframework.ldap:spring-ldap-core
+    note: New in this release; ported onto 2.2.1.RELEASE; fixed at 2.2.1.RELEASE-backpatch-00001 (backpatch-spring-ldap@1d4a8be..8cbae33).
+tests:
+  commit: 8cbae330343ba5f8efea13432ff54e5e601dd769
+  command: ./gradlew --no-daemon -I init-backpatch.gradle -Dbackpatch.gradle.pluginRepo=<local stub plugin repo> --continue :spring-ldap-core:test :spring-ldap-odm:test (the tag's Gradle 3.1 wrapper; the report decides)
+  runtime: OpenJDK 1.8.0_382 (Zulu), Gradle 3.1 wrapper of the repository
+  report: spring-ldap-core-2.2.1.RELEASE-backpatch-00001-tests.zip
+  report_sha256: 62bf77e01d142a7f4391121c3f64ba409c2e6971a751162b54a8a63a8f27dfc3
+  result: pass
+  note: 731 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors.
