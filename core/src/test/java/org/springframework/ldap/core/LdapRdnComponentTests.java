@@ -16,6 +16,8 @@
 
 package org.springframework.ldap.core;
 
+import java.util.Locale;
+
 import org.junit.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -66,6 +68,24 @@ public class LdapRdnComponentTests {
 		LdapRdnComponent component2 = new LdapRdnComponent("CN", "John Doe");
 
 		assertThat(component2.hashCode()).as("Should be equal").isEqualTo(component1.hashCode());
+	}
+
+	@Test
+	public void testKeyCaseFoldIgnoresDefaultLocale() {
+		Locale defaultLocale = Locale.getDefault();
+		Locale.setDefault(new Locale("tr", "TR"));
+		try {
+			LdapRdnComponent component1 = new LdapRdnComponent("UID", "JOHN");
+			LdapRdnComponent component2 = new LdapRdnComponent("uid", "john");
+
+			assertThat(component1.getKey()).isEqualTo("uid");
+			assertThat(component1).isEqualTo(component2);
+			assertThat(component1.hashCode()).isEqualTo(component2.hashCode());
+			assertThat(component1.compareTo(component2)).isEqualTo(0);
+		}
+		finally {
+			Locale.setDefault(defaultLocale);
+		}
 	}
 
 }

@@ -16,6 +16,8 @@
 
 package org.springframework.ldap.core;
 
+import java.util.Locale;
+
 import javax.naming.InvalidNameException;
 import javax.naming.Name;
 import javax.naming.NamingException;
@@ -284,6 +286,22 @@ public class NameAwareAttributeTests {
 		expectedAttribute.add(b);
 		assertThat(attribute).isEqualTo(expectedAttribute);
 		assertThat(attribute.hashCode()).isEqualTo(expectedAttribute.hashCode());
+	}
+
+	@Test
+	public void testAttributesLookupIgnoresDefaultLocale() {
+		Locale defaultLocale = Locale.getDefault();
+		Locale.setDefault(new Locale("tr", "TR"));
+		try {
+			NameAwareAttributes attributes = new NameAwareAttributes();
+			attributes.put("title", "engineer");
+
+			assertThat(attributes.get("TITLE")).isNotNull();
+			assertThat(attributes.get("TITLE").getID()).isEqualTo("title");
+		}
+		finally {
+			Locale.setDefault(defaultLocale);
+		}
 	}
 
 }
