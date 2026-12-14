@@ -23,7 +23,10 @@ import javax.naming.Context;
 import org.junit.Before;
 import org.junit.Test;
 
+import org.springframework.ldap.AuthenticationException;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 public class SimpleDirContextAuthenticationStrategyTests {
 
@@ -50,6 +53,29 @@ public class SimpleDirContextAuthenticationStrategyTests {
 		this.tested.processContextAfterCreation(null, "cn=John Doe", "pw");
 
 		assertThat(env.isEmpty()).isTrue();
+	}
+
+	@Test
+	public void setupEnvironmentWhenUserDnIsSetAndPasswordIsEmptyThenAuthenticationException() {
+		Hashtable<String, Object> env = new Hashtable<>();
+		assertThatExceptionOfType(AuthenticationException.class)
+			.isThrownBy(() -> this.tested.setupEnvironment(env, "cn=John Doe", ""));
+	}
+
+	@Test
+	public void setupEnvironmentWhenUserDnIsSetAndPasswordIsNullThenAuthenticationException() {
+		Hashtable<String, Object> env = new Hashtable<>();
+		assertThatExceptionOfType(AuthenticationException.class)
+			.isThrownBy(() -> this.tested.setupEnvironment(env, "cn=John Doe", null));
+	}
+
+	@Test
+	public void setupEnvironmentWhenUserDnAndPasswordAreEmptyThenSucceeds() {
+		Hashtable<String, Object> env = new Hashtable<>();
+		this.tested.setupEnvironment(env, "", "");
+		assertThat(env.get(Context.SECURITY_AUTHENTICATION)).isEqualTo("simple");
+		assertThat(env.get(Context.SECURITY_PRINCIPAL)).isEqualTo("");
+		assertThat(env.get(Context.SECURITY_CREDENTIALS)).isEqualTo("");
 	}
 
 }
